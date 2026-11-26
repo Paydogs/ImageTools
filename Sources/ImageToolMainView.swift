@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A tool the main window shows as a tab.
 enum Tool: String, CaseIterable, Identifiable {
+    case viewer
     case comparison
     case assetGenerator
 
@@ -9,6 +10,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .viewer: "Viewer"
         case .assetGenerator: "Asset Generator"
         case .comparison: "Comparison"
         }
@@ -16,6 +18,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
+        case .viewer: "photo"
         case .assetGenerator: "photo.on.rectangle.angled"
         case .comparison: "rectangle.split.2x1"
         }
@@ -24,6 +27,7 @@ enum Tool: String, CaseIterable, Identifiable {
     @ViewBuilder
     var view: some View {
         switch self {
+        case .viewer: ViewerView()
         case .assetGenerator: AssetGeneratorView()
         case .comparison: ComparisonView()
         }
@@ -32,7 +36,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
 /// The app's single window: every tool lives in its own tab, filling the screen.
 struct ImageToolMainView: View {
-    @State private var selection: Tool = .comparison
+    @State private var selection: Tool = .viewer
 
     var body: some View {
         TabView(selection: $selection) {

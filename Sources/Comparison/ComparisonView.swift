@@ -101,33 +101,12 @@ struct ComparisonView: View {
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(height: geometry.size.height * scale)
-                            .overlay(alignment: .topLeading) {
-                                ImageControls(item: item) {
-                                    viewModel.removeImage(id: item.id)
-                                }
-                                .padding(6)
-                            }
-                            // Drop target: the dragged image takes over this image's slot.
-                            .overlay(alignment: .leading) {
-                                if viewModel.dropTargetID == item.id {
-                                    Rectangle()
-                                        .fill(Color.accentColor)
-                                        .frame(width: 3)
-                                        .allowsHitTesting(false)
-                                }
-                            }
-                            .dropDestination(for: String.self) { identifiers, _ in
-                                viewModel.dropTargetID = nil
-                                guard let dragged = identifiers.first,
-                                      let id = UUID(uuidString: dragged) else { return false }
-                                return viewModel.moveImage(id: id, toSlotOf: item.id)
-                            } isTargeted: { targeted in
-                                if targeted {
-                                    viewModel.dropTargetID = item.id
-                                } else if viewModel.dropTargetID == item.id {
-                                    viewModel.dropTargetID = nil
-                                }
-                            }
+                            .stripItemControls(for: item,
+                                               dropTargetID: $viewModel.dropTargetID,
+                                               onRemove: { viewModel.removeImage(id: item.id) },
+                                               onMove: { (draggedID: DroppedImage.ID) in
+                                                   viewModel.moveImage(id: draggedID, toSlotOf: item.id)
+                                               })
                     }
                 }
                 // Tracked whenever the pointer is over the images, so a new ruler can land
@@ -339,43 +318,6 @@ private struct ZoomField: View {
     private func leave() {
         isFocused = false
         NSApp.keyWindow?.makeFirstResponder(nil)
-    }
-}
-
-/// The per-image badge shown in the strip: a hamburger handle to drag the image to a
-/// new position, and an ✕ to drop it from the comparison.
-private struct ImageControls: View {
-    let item: DroppedImage
-    let onRemove: () -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(.secondary)
-                .contentShape(Rectangle())
-                .draggable(item.id.uuidString) {
-                    Image(nsImage: item.image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 80, height: 80)
-                }
-                .onHover { inside in
-                    if inside { NSCursor.openHand.push() } else { NSCursor.pop() }
-                }
-                .help("Drag onto another image to reorder")
-
-            Button(action: onRemove) {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.red)
-            }
-            .buttonStyle(.plain)
-            .help("Remove this image")
-        }
-        .font(.system(size: 12, weight: .semibold))
-        .padding(.horizontal, 7)
-        .padding(.vertical, 4)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.25)))
     }
 }
 
