@@ -7,8 +7,9 @@ struct ExportPanel: View {
     let image: DroppedImage?
     let images: [DroppedImage]
     @Binding var destination: URL?
+    /// Held by the caller, so the choice outlasts this view.
+    @Binding var enabledPlatforms: Set<String>
     @State private var exportStatus: String?
-    @State private var enabledPlatforms: Set<String> = ["iOS", "macOS", "Android"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

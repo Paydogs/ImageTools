@@ -1,10 +1,14 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Shows dropped images, SVGs and PDFs (first page) side by side, each in a dark blue frame
 /// above its info box, filling the height and scrolling sideways when they outgrow the width.
 struct ViewerView: View {
-    @State private var model = DropModel(acceptedTypes: [.png, .jpeg, .svg, .pdf])
+    /// Matches the document types in Project.swift, so whatever Finder opens here is shown.
+    static let acceptedTypes: [UTType] = [.png, .jpeg, .svg, .pdf]
+
+    let model: DropModel
     /// The image under a reorder drag, highlighted as the drop slot.
     @State private var dropTargetID: DroppedImage.ID?
 
@@ -106,5 +110,5 @@ private final class PassiveImageView: NSImageView {
 }
 
 #Preview {
-    ViewerView()
+    ViewerView(model: DropModel(acceptedTypes: ViewerView.acceptedTypes))
 }

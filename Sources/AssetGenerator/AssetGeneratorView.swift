@@ -2,14 +2,16 @@ import AppKit
 import SwiftUI
 
 struct AssetGeneratorView: View {
-    @State private var model = DropModel()
-    @State private var selectedID: DroppedImage.ID?
+    /// Owned by the app, so the images and choices outlast a rebuild of this view.
+    @Bindable var viewModel: AssetGeneratorViewModel
     @State private var destination: URL?
     @AppStorage("lastDestinationPath") private var lastDestinationPath: String = ""
 
+    private var model: DropModel { viewModel.images }
+
     /// The image the export panel operates on for its size preview (selected, or first).
     private var selectedImage: DroppedImage? {
-        model.items.first { $0.id == selectedID } ?? model.items.first
+        model.items.first { $0.id == viewModel.selectedID } ?? model.items.first
     }
 
     var body: some View {
@@ -19,7 +21,7 @@ struct AssetGeneratorView: View {
                 if !model.items.isEmpty {
                     Button("Clear") {
                         model.clear()
-                        selectedID = nil
+                        viewModel.selectedID = nil
                     }
                     .buttonStyle(.link)
                 }
@@ -34,7 +36,7 @@ struct AssetGeneratorView: View {
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 8) {
-                            ForEach($model.items) { $item in
+                            ForEach(Bindable(model).items) { $item in
                                 ImageRow(item: $item)
                                     .padding(8)
                                     .background(
@@ -44,7 +46,7 @@ struct AssetGeneratorView: View {
                                     )
                                     .contentShape(Rectangle())
                                     .onTapGesture {
-                                        selectedID = item.id
+                                        viewModel.selectedID = item.id
                                         endEditing()
                                     }
                             }
@@ -56,7 +58,10 @@ struct AssetGeneratorView: View {
             .frame(minWidth: 120, idealWidth: 440, maxWidth: .infinity, maxHeight: .infinity)
 
             // Part 3 — export panel
-            ExportPanel(image: selectedImage, images: model.items, destination: $destination)
+            ExportPanel(image: selectedImage,
+                        images: model.items,
+                        destination: $destination,
+                        enabledPlatforms: $viewModel.enabledPlatforms)
                 .frame(maxHeight: .infinity)
         }
         .frame(minWidth: 560, minHeight: 460)
@@ -85,5 +90,5 @@ struct AssetGeneratorView: View {
 }
 
 #Preview {
-    AssetGeneratorView()
+    AssetGeneratorView(viewModel: AssetGeneratorViewModel())
 }

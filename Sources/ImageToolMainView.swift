@@ -24,25 +24,17 @@ enum Tool: String, CaseIterable, Identifiable {
         }
     }
 
-    @ViewBuilder
-    var view: some View {
-        switch self {
-        case .viewer: ViewerView()
-        case .assetGenerator: AssetGeneratorView()
-        case .comparison: ComparisonView()
-        }
-    }
 }
 
 /// The app's single window: every tool lives in its own tab, filling the screen.
 struct ImageToolMainView: View {
-    @State private var selection: Tool = .viewer
+    @Bindable var workspace: Workspace
 
     var body: some View {
-        TabView(selection: $selection) {
-            ForEach(Tool.allCases) { tool in
+        TabView(selection: $workspace.selectedTool) {
+            ForEach(Tool.allCases) { (tool: Tool) in
                 Tab(tool.title, systemImage: tool.icon, value: tool) {
-                    tool.view
+                    view(for: tool)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
@@ -50,8 +42,17 @@ struct ImageToolMainView: View {
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+
+    @ViewBuilder
+    private func view(for tool: Tool) -> some View {
+        switch tool {
+        case .viewer: ViewerView(model: workspace.viewer)
+        case .assetGenerator: AssetGeneratorView(viewModel: workspace.assetGenerator)
+        case .comparison: ComparisonView(viewModel: workspace.comparison)
+        }
+    }
 }
 
 #Preview {
-    ImageToolMainView()
+    ImageToolMainView(workspace: Workspace())
 }

@@ -3,9 +3,9 @@ import SwiftUI
 
 /// Compares images side by side, flush against each other with only a 1px red divider between them.
 /// Supports draggable horizontal and vertical rulers and two-click pixel measurements.
-/// All state and behaviour live in `ComparisonViewModel`.
+/// All state and behaviour live in `ComparisonViewModel`, which the app owns so it outlasts this view.
 struct ComparisonView: View {
-    @State private var viewModel = ComparisonViewModel()
+    @Bindable var viewModel: ComparisonViewModel
 
     /// True while the pointer is over the strip, so ⌘-scroll only zooms what it is pointing at.
     @State private var isPointerInStrip = false
